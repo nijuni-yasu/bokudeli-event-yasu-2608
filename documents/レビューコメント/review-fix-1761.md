@@ -11,6 +11,8 @@
 | [x] | RC-3 | 4782966746 | 🚨 必須修正 | ✅ 対応済み | 📌 スコープ内 | 💾 データ, 🐛 実害 | 🔧 微修正 | S | 自己紹介や SNS が空のユーザーでは、converter が空の項目を `deleteField()` にするため、merge なしの `transaction.set` が拒否されてアバターを保存できない<br>`base/src/stores/user.ts` の `updateUserImageUrl`<br>全置換だと、モデルに無い `user_account` や `enterprise_id: null` も消える<br>`transaction.set(userRef, user, { merge: true })` にした |
 | [x] | RC-4 | 4783024345 | 🚨 必須修正 | ✅ 対応済み | 📌 スコープ内 | 💾 データ, 🐛 実害 | 🔧 微修正 | S | RC-3 と同じく、削除センチネルを含む User を merge なしで set しているため保存エラーになる<br>`base/src/stores/user.ts` の `updateUserImageUrl` と追加テスト<br>テストが converter と書き込みオプションの組み合わせを見ていない<br>merge を付け、テストで `{ merge: true }` を渡していることを確かめるようにした |
 
+| [x] | RC-5 | 7374944132 | 👌 修正不要 | — | — | — | 👀 確認のみ | — | 修正後の差分を Copilot が再レビューし、追加の指摘は無いと返した<br>PR トップレベルの会話コメント（merge の修正後）<br>RC-3 / RC-4 は解消済み、実環境でのアバター変更は未検証とのこと<br>コード変更は不要。実環境の確認は development で行う |
+| [x] | RC-6 | 6167751161 | 👌 修正不要 | — | — | — | 👀 確認のみ | — | Copilot overview が「Approval recommended」で、未解決の指摘は 0 件<br>前回の RC-3 を解消済みとして挙げている<br>目次自体に修正要求は無い |
 ---
 
 ## 評価セッション（2026-12-03 19:11・review-comments-evaluate）
@@ -229,3 +231,101 @@ Useful? React with 👍 / 👎.
 **想定工数**: S
 
 **判断理由**: RC-3 の続き。増えた点はテストの検証不足。コードは RC-3 と同じ修正で直り、`userImageUrl.test.ts` に `transaction.set` の第 3 引数が `{ merge: true }` であることの確認を足した。converter が空の項目を `deleteField()` にする挙動そのものは `common/src/schemas/User.test.ts` で確認されているため、store 側のテストでは書き込みオプションを確かめる。
+
+---
+
+## 評価セッション（2026-12-03 19:17・review-comments-evaluate）
+
+- **評価日時**: 2026-12-03 19:17 JST
+- **評価者**: Claude Code（`/review-comments-evaluate` auto モード）
+- **ブランチ名**: `fix/1761`
+- **PR**: https://github.com/nijuniinc/bokudeli-event-new/pull/2512
+- **対象**: `REVIEW_REQUEST_SINCE` = 2026-12-03T10:13:09Z 以降のコメント（RC-3 / RC-4 の修正 `49a584940` 後の再レビュー）
+- **Outdated 除外件数**: 0
+- **レビュー非該当スキップ件数**: 2（7374911171 レビュー依頼の定型文 / 7374942973 Codex 問題なしのみ）
+- **重複除外**: なし
+
+### RC 一覧（サマリ）
+
+| 対応 | RC | GitHub id | 評価 | ステータス | PRスコープ | ラベル | 種別 | 工数 | 要約 |
+|:----:|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| [x] | RC-5 | 7374944132 | 👌 修正不要 | — | — | — | 👀 確認のみ | — | 修正後の差分を Copilot が再レビューし、追加の指摘は無いと返した<br>PR トップレベルの会話コメント（merge の修正後）<br>RC-3 / RC-4 は解消済み、実環境でのアバター変更は未検証とのこと<br>コード変更は不要。実環境の確認は development で行う |
+| [x] | RC-6 | 6167751161 | 👌 修正不要 | — | — | — | 👀 確認のみ | — | Copilot overview が「Approval recommended」で、未解決の指摘は 0 件<br>前回の RC-3 を解消済みとして挙げている<br>目次自体に修正要求は無い |
+
+---
+
+**識別子**: RC-5（GitHub id: 7374944132）
+
+**レビュワー**: Copilot
+
+**指摘箇所**: PR トップレベル
+
+**該当コード（レビュー時点の diff）**:
+
+（インライン指摘なし）
+
+**レビュワーのコメント（原文）**:
+
+更新後の差分3ファイルをチェックリストに沿って再レビューしました。追加の指摘はありません。`transaction.set(..., { merge: true })` とそのオプションを検証するテストが追加され、前回の問題は解消されています。最新の Rules テストは成功、PR verify は確認時点で実行中（失敗ジョブなし）です。実環境でのアバター変更は未検証です。コード変更はしていません。
+
+**コメント要約**: 修正後の差分を Copilot が再レビューし、追加の指摘は無いと返した。PR トップレベルの会話コメントで、merge の修正後のもの。RC-3 / RC-4 は解消済みで、実環境でのアバター変更は未検証とのこと。コード変更は不要で、実環境の確認は development で行う。
+
+**評価**: 👌 修正不要
+
+**ステータス**: —
+
+**PRスコープ**: —
+
+**ラベル**: —
+
+**変更種別**: 👀 確認のみ
+
+**想定工数**: —
+
+**判断理由**: 修正要求は無い。アバター変更の実環境確認は、sandbox2607 / 2608 で GCP の課金が無効なため Functions（サムネイル生成）をデプロイできず、development で確認する。
+
+---
+
+**識別子**: RC-6（GitHub id: 6167751161）
+
+**レビュワー**: Copilot（copilot-pull-request-reviewer）
+
+**指摘箇所**: PR トップレベル（review overview）
+
+**該当コード（レビュー時点の diff）**:
+
+（インライン指摘なし）
+
+**レビュワーのコメント（原文）**:
+
+<!-- ccr-overview-v2 -->
+
+### 🟢 Approval recommended
+
+未解決のレビュー指摘が残っていないためです。
+
+**No open issues** 🎉
+
+<details>
+<summary><strong>1 resolved since last review</strong></summary>
+
+- <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.githubassets.com/static/images/icons/copilot-code-review/high-v2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://github.githubassets.com/static/images/icons/copilot-code-review/high-v2-light.svg"><img src="https://github.githubassets.com/static/images/icons/copilot-code-review/high-v2-light.png" alt="High severity" width="62" height="18" align="texttop"></picture> [Use merge when saving avatar updates to preserve existing user data](https://github.com/nijuniinc/bokudeli-event-new/pull/2512#discussion_r4782966746)
+</details>
+
+<sub>Review effort: Balanced</sub>
+
+**コメント要約**: Copilot overview が「Approval recommended」で、未解決の指摘は 0 件。前回の RC-3 を解消済みとして挙げている。目次自体に修正要求は無い。
+
+**評価**: 👌 修正不要
+
+**ステータス**: —
+
+**PRスコープ**: —
+
+**ラベル**: —
+
+**変更種別**: 👀 確認のみ
+
+**想定工数**: —
+
+**判断理由**: リンク先 `#discussion_r4782966746` は RC-3 で対応済み。新しい修正要求は無い。
